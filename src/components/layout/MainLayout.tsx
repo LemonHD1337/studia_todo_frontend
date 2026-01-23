@@ -5,7 +5,7 @@ import './MainLayout.css';
 
 interface MainLayoutProps {
   children: React.ReactNode;
-  onSelectCategory?: (categoryId: string | undefined) => void;
+  onSelectCategory: (categoryId: string | undefined) => void;
   selectedCategoryId?: string;
 }
 

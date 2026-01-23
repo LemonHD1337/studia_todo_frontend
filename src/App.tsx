@@ -14,7 +14,7 @@ function App() {
         onSelectCategory={setSelectedCategoryId}
         selectedCategoryId={selectedCategoryId}
       >
-        <span>home</span>
+        <TaskList selectedCategoryId={selectedCategoryId} />
       </MainLayout>
       <ToastContainer
         position="bottom-right"

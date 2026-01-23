@@ -4,7 +4,7 @@ import { CategoryList } from '../categories/CategoryList';
 import './Sidebar.css';
 
 interface SidebarProps {
-  onSelectCategory?: (categoryId: string | undefined) => void;
+  onSelectCategory: (categoryId: string | undefined) => void;
   selectedCategoryId?: string;
 }
 

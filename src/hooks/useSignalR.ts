@@ -1,8 +1,11 @@
 import { useEffect, useState, useCallback } from 'react';
 import * as signalR from '@microsoft/signalr';
-import type { Category } from '../types';
+import type {TodoTask, Category } from '../types';
 
 export interface SignalREvents {
+  onTaskCreated?: (task: TodoTask) => void;
+  onTaskUpdated?: (task: TodoTask) => void;
+  onTaskDeleted?: (taskId: string) => void;
   onCategoryCreated?: (category: Category) => void;
   onCategoryDeleted?: (categoryId: string) => void;
 }
@@ -66,6 +69,15 @@ export const useSignalR = (events?: SignalREvents) => {
   useEffect(() => {
     if (!connection || !isConnected) return;
 
+    if (events?.onTaskCreated) {
+      connection.on('TaskCreated', events.onTaskCreated);
+    }
+    if (events?.onTaskUpdated) {
+      connection.on('TaskUpdated', events.onTaskUpdated);
+    }
+    if (events?.onTaskDeleted) {
+      connection.on('TaskDeleted', events.onTaskDeleted);
+    }
     if (events?.onCategoryCreated) {
       connection.on('CategoryCreated', events.onCategoryCreated);
     }
@@ -74,6 +86,9 @@ export const useSignalR = (events?: SignalREvents) => {
     }
 
     return () => {
+      connection.off('TaskCreated');
+      connection.off('TaskUpdated');
+      connection.off('TaskDeleted');
       connection.off('CategoryCreated');
       connection.off('CategoryDeleted');
     };
@@ -98,11 +113,31 @@ export const useSignalR = (events?: SignalREvents) => {
   );
 
 
+  const joinTask = useCallback(
+    async (taskId: string) => {
+      if (connection && isConnected) {
+        await connection.invoke('JoinTask', taskId);
+      }
+    },
+    [connection, isConnected]
+  );
+
+  const leaveTask = useCallback(
+    async (taskId: string) => {
+      if (connection && isConnected) {
+        await connection.invoke('LeaveTask', taskId);
+      }
+    },
+    [connection, isConnected]
+  );
+
   return {
     connection,
     isConnected,
     subscribeCategory,
     unsubscribeCategory,
+    joinTask,
+    leaveTask,
   };
 };
 

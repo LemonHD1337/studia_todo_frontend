@@ -44,7 +44,7 @@ function saveColorMapping(mapping: CategoryColorMapping): void {
   }
 }
 
-function getCategoryColor(category: Category): string {
+export function getCategoryColor(category: Category): string {
   const mapping = getColorMapping();
 
   if (mapping[category.id]) {
@@ -65,7 +65,7 @@ export function setCategoryColor(categoryId: string, color: string): void {
   saveColorMapping(mapping);
 }
 
-function addColorToCategory(category: Category): CategoryWithColor {
+export function addColorToCategory(category: Category): CategoryWithColor {
   return {
     ...category,
     color: getCategoryColor(category),
