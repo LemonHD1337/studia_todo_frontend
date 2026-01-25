@@ -6,6 +6,8 @@
   transition: all var(--transition-normal);
   cursor: pointer;
   border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
 }
 
 .task-card:hover {
@@ -21,6 +23,15 @@
 .task-card.done .task-title {
   text-decoration: line-through;
   color: var(--text-light);
+}
+
+.task-category-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 0.75rem;
+  opacity: 0.9;
 }
 
 .task-card-header {
@@ -104,16 +115,6 @@
   align-items: center;
   gap: 0.75rem;
   flex-wrap: wrap;
-}
-
-.task-category {
-  padding: 0.25rem 0.75rem;
-  border-radius: 12px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: white;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .task-due-date {

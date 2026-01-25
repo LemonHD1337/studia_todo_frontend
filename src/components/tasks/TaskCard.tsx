@@ -40,9 +40,20 @@ export const TaskCard: React.FC<TaskCardProps> = ({
   };
 
   const isOverdue = task.dueDate && new Date(task.dueDate) < new Date() && task.status !== 'Done';
+  const categoryColor = task.category ? getCategoryColor(task.category) : '#ccc';
 
   return (
-    <div className={`task-card ${task.status === 'Done' ? 'done' : ''}`} onClick={() => onClick(task)}>
+    <div
+      className={`task-card ${task.status === 'Done' ? 'done' : ''}`}
+      onClick={() => onClick(task)}
+      style={{ borderTop: `4px solid ${categoryColor}` }}
+    >
+      {task.category && (
+        <div className="task-category-title" style={{ color: categoryColor }}>
+          {task.category.name}
+        </div>
+      )}
+
       <div className="task-card-header">
         <div className="task-priority">
           {getPriorityIcon(task.priorityScore?.value || 'Low')}
@@ -76,17 +87,8 @@ export const TaskCard: React.FC<TaskCardProps> = ({
 
       <div className="task-footer">
         <div className="task-meta">
-          {task.category && (
-            <span
-              className="task-category"
-              style={{ backgroundColor: getCategoryColor(task.category) }}
-            >
-              {task.category.name}
-            </span>
-          )}
-          
           <Badge status={task.status}>{task.status}</Badge>
-          
+
           {task.dueDate && (
             <span className={`task-due-date ${isOverdue ? 'overdue' : ''}`}>
               <Calendar size={14} />

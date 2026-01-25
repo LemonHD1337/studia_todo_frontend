@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Filter, SortAsc } from 'lucide-react';
-import { tasksApi } from '../../services/api';
+import { tasksApi, categoriesApi } from '../../services/api';
 import { useSignalR } from '../../hooks/useSignalR';
-import type { TodoTask, TaskStatus, TaskFilters } from '../../types';
+import type { TodoTask, TaskStatus, TaskFilters, Category } from '../../types';
 import { TaskCard } from './TaskCard';
 import { TaskForm } from './TaskForm';
 import { TaskDetails } from './TaskDetails';
@@ -17,6 +17,7 @@ interface TaskListProps {
 
 export const TaskList: React.FC<TaskListProps> = ({ selectedCategoryId }) => {
   const [tasks, setTasks] = useState<TodoTask[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState<TodoTask | null>(null);
@@ -25,11 +26,28 @@ export const TaskList: React.FC<TaskListProps> = ({ selectedCategoryId }) => {
     sort: 'priority',
   });
 
+  const loadCategories = async () => {
+    try {
+      const data = await categoriesApi.getAll();
+      setCategories(data);
+    } catch (error) {
+      console.error('Failed to load categories:', error);
+    }
+  };
+
+  const enrichTasksWithCategories = (tasks: TodoTask[]): TodoTask[] => {
+    return tasks.map(task => ({
+      ...task,
+      category: categories.find(c => c.id === task.categoryId)
+    }));
+  };
+
   const loadTasks = async () => {
     try {
       setLoading(true);
       const data = await tasksApi.getAll(filters);
-      setTasks(data);
+      const enrichedTasks = enrichTasksWithCategories(data);
+      setTasks(enrichedTasks);
     } catch (error) {
       console.error('Failed to load tasks:', error);
       toast.error('Failed to load tasks');
@@ -39,22 +57,36 @@ export const TaskList: React.FC<TaskListProps> = ({ selectedCategoryId }) => {
   };
 
   useEffect(() => {
+    loadCategories();
+  }, []);
+
+  useEffect(() => {
     setFilters((prev) => ({ ...prev, categoryId: selectedCategoryId }));
   }, [selectedCategoryId]);
 
   useEffect(() => {
-    loadTasks();
-  }, [filters]);
+    if (categories.length > 0) {
+      loadTasks();
+    }
+  }, [filters, categories]);
 
   useSignalR({
     onTaskCreated: (task) => {
-      setTasks((prev) => [task, ...prev]);
+      const enrichedTask = {
+        ...task,
+        category: categories.find(c => c.id === task.categoryId)
+      };
+      setTasks((prev) => [enrichedTask, ...prev]);
       toast.success('Task created');
     },
     onTaskUpdated: (task) => {
-      setTasks((prev) => prev.map((t) => (t.id === task.id ? task : t)));
+      const enrichedTask = {
+        ...task,
+        category: categories.find(c => c.id === task.categoryId)
+      };
+      setTasks((prev) => prev.map((t) => (t.id === task.id ? enrichedTask : t)));
       if (selectedTask?.id === task.id) {
-        setSelectedTask(task);
+        setSelectedTask(enrichedTask);
       }
       toast.info('Task updated');
     },
