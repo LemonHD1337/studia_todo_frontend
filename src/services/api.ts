@@ -2,9 +2,11 @@ import axios from 'axios';
 import type {
   TodoTask,
   Category,
+  TaskComment,
   TaskFilters,
   CreateTaskDto,
   CreateCategoryDto,
+  CreateCommentDto,
   TaskStatus,
 } from '../types';
 
@@ -40,6 +42,16 @@ export const tasksApi = {
 
   delete: async (id: string) => {
     await api.delete(`/tasks/${id}`);
+  },
+
+  getComments: async (taskId: string) => {
+    const response = await api.get<TaskComment[]>(`/tasks/${taskId}/comments`);
+    return response.data;
+  },
+
+  addComment: async (taskId: string, data: CreateCommentDto) => {
+    const response = await api.post<TaskComment>(`/tasks/${taskId}/comments`, data);
+    return response.data;
   },
 };
 

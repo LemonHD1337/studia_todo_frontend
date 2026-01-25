@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronRight, ChevronLeft } from 'lucide-react';
+import {ChevronRight, ChevronLeft} from 'lucide-react';
 import { CategoryList } from '../categories/CategoryList';
 import './Sidebar.css';
 
@@ -29,14 +29,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {!isCollapsed && (
-          <>
             <div className="sidebar-content">
               <CategoryList
                 onSelectCategory={onSelectCategory}
                 selectedCategoryId={selectedCategoryId}
               />
             </div>
-          </>
         )}
       </aside>
     </>

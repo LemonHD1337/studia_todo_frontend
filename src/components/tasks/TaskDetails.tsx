@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Calendar, Tag, AlertCircle } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { Badge } from '../ui/Badge';
+import { TaskComments } from './TaskComments';
 import { useSignalR } from '../../hooks/useSignalR';
 import { getCategoryColor } from '../../services/categoryColors';
 import type { TodoTask } from '../../types';
@@ -15,7 +16,7 @@ interface TaskDetailsProps {
 export const TaskDetails: React.FC<TaskDetailsProps> = ({ task, onClose }) => {
   const [currentTask, setCurrentTask] = useState(task);
 
-  const { joinTask, leaveTask } = useSignalR({
+  const { joinTask, leaveTask, isConnected } = useSignalR({
     onTaskUpdated: (updatedTask) => {
       if (updatedTask.id === currentTask.id) {
         setCurrentTask(updatedTask);
@@ -24,11 +25,14 @@ export const TaskDetails: React.FC<TaskDetailsProps> = ({ task, onClose }) => {
   });
 
   useEffect(() => {
+    if(!isConnected) return;
+
     joinTask(task.id);
+
     return () => {
       leaveTask(task.id);
     };
-  }, [task.id]);
+  }, [task.id, isConnected, joinTask, leaveTask]);
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'No due date';
@@ -118,6 +122,11 @@ export const TaskDetails: React.FC<TaskDetailsProps> = ({ task, onClose }) => {
             <span className="info-label">Created</span>
             <span className="info-value">{formatCreatedDate(currentTask.createdAt)}</span>
           </div>
+        </div>
+
+        <div className="task-details-section">
+          <h3>Comments</h3>
+          <TaskComments taskId={currentTask.id} />
         </div>
       </div>
     </Modal>

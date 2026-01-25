@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import * as signalR from '@microsoft/signalr';
-import type {TodoTask, Category } from '../types';
+import type { TodoTask, Category, TaskComment } from '../types';
 
 export interface SignalREvents {
   onTaskCreated?: (task: TodoTask) => void;
@@ -8,6 +8,7 @@ export interface SignalREvents {
   onTaskDeleted?: (taskId: string) => void;
   onCategoryCreated?: (category: Category) => void;
   onCategoryDeleted?: (categoryId: string) => void;
+  onCommentAdded?: (comment: TaskComment) => void;
 }
 
 export const useSignalR = (events?: SignalREvents) => {
@@ -84,6 +85,9 @@ export const useSignalR = (events?: SignalREvents) => {
     if (events?.onCategoryDeleted) {
       connection.on('CategoryDeleted', events.onCategoryDeleted);
     }
+    if (events?.onCommentAdded) {
+      connection.on('CommentAdded', events.onCommentAdded);
+    }
 
     return () => {
       connection.off('TaskCreated');
@@ -91,6 +95,7 @@ export const useSignalR = (events?: SignalREvents) => {
       connection.off('TaskDeleted');
       connection.off('CategoryCreated');
       connection.off('CategoryDeleted');
+      connection.off('CommentAdded');
     };
   }, [connection, isConnected, events]);
 
@@ -111,7 +116,6 @@ export const useSignalR = (events?: SignalREvents) => {
     },
     [connection, isConnected]
   );
-
 
   const joinTask = useCallback(
     async (taskId: string) => {

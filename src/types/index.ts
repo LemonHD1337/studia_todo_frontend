@@ -28,6 +28,15 @@ export interface TodoTask {
   category?: Category;
   createdAt: string;
 }
+
+export interface TaskComment {
+  id: string;
+  taskId: string;
+  author: string;
+  message: string;
+  createdAt: string;
+}
+
 export interface TaskFilters {
   categoryId?: string;
   minPriority?: number;
@@ -45,6 +54,11 @@ export interface CreateTaskDto {
 
 export interface CreateCategoryDto {
   name: string;
+}
+
+export interface CreateCommentDto {
+  author: string;
+  message: string;
 }
 
 export interface CategoryColorMapping {
